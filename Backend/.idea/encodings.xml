@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/Application/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Customer/customer/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/Policies/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/apigateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/auth (1)/auth/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/eureka-server/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/payment/payment/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/product/product/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/riskengine/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/riskreport/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/underwriter/src/main/java" charset="UTF-8" />
+  </component>
+</project>

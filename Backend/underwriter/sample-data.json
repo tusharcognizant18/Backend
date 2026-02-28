@@ -1,0 +1,90 @@
+{
+  "underwriter": {
+    "id": 1,
+    "name": "John Underwriter",
+    "email": "underwriter@riskguard.com",
+    "phone": "9876543212",
+    "department": "Health",
+    "experience": 5
+  },
+  "preferences": {
+    "id": 1,
+    "underwriterId": 1,
+    "emailNotifications": true,
+    "dailyReportEmail": true
+  },
+  "rules": [
+    {
+      "id": 1,
+      "underwriterId": 1,
+      "label": "Health Insurance - Low Risk",
+      "productType": "health",
+      "scoreMin": 0,
+      "scoreMax": 35,
+      "decision": "APPROVED",
+      "premium": "0.9",
+      "rules": "Age between 18-65, No critical pre-existing conditions, Clean medical history",
+      "ageLimit": 65,
+      "maxRiskScore": 30,
+      "autoApproveThreshold": 30
+    },
+    {
+      "id": 2,
+      "underwriterId": 1,
+      "label": "Health Insurance - Medium Risk",
+      "productType": "health",
+      "scoreMin": 31,
+      "scoreMax": 60,
+      "decision": "REVIEW_REQUIRED",
+      "premium": "1.0",
+      "rules": "Some pre-existing conditions, Age between 50-70, Moderate medical history",
+      "ageLimit": 75,
+      "maxRiskScore": 60,
+      "autoApproveThreshold": 40
+    },
+    {
+      "id": 3,
+      "underwriterId": 1,
+      "label": "Health Insurance - High Risk",
+      "productType": "health",
+      "scoreMin": 61,
+      "scoreMax": 100,
+      "decision": "DECLINED",
+      "premium": "1.5",
+      "rules": "Multiple health conditions, Age above 70, Serious medical history",
+      "ageLimit": null,
+      "maxRiskScore": 100,
+      "autoApproveThreshold": null
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "applicationId": 1,
+      "underwriterId": 1,
+      "decision": "APPROVED",
+      "reason": "Excellent health profile",
+      "premiumAdjustment": 0.8,
+      "createdAt": "2026-02-18T00:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "applicationId": 2,
+      "underwriterId": 1,
+      "decision": "REVIEW_REQUIRED",
+      "reason": "Moderate risk detected",
+      "premiumAdjustment": 1.0,
+      "createdAt": "2026-02-18T06:30:00.000Z"
+    },
+    {
+      "id": 3,
+      "applicationId": 3,
+      "underwriterId": 1,
+      "decision": "DECLINED",
+      "reason": "High risk profile",
+      "premiumAdjustment": 0.0,
+      "createdAt": "2026-02-18T12:45:00.000Z"
+    }
+  ]
+}
+

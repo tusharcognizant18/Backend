@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>com.cts.riskguard</groupId>
+	<artifactId>riskguard-parent</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging>
+	<name>RiskGuard Parent</name>
+	<description>RiskGuard Microservices Parent Project</description>
+
+	<modules>
+		<module>eureka-server</module>
+		<module>apigateway</module>
+		<module>underwriter</module>
+		<module>riskengine</module>
+        <module>auth (1)/auth</module>
+        <module>product/product</module>
+        <module>riskreport</module>
+        <module>Customer/customer</module>
+        <module>Policies</module>
+        <module>Application</module>
+        <module>payment/payment</module>
+	</modules>
+
+	<properties>
+		<maven.compiler.source>21</maven.compiler.source>
+		<maven.compiler.target>21</maven.compiler.target>
+	</properties>
+
+</project>
+
