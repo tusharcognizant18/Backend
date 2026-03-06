@@ -8,7 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.cts.riskguard.product.product.api.ProductDTO;
+import com.cts.riskguard.product.product.domain.CoverageLevel;
 import com.cts.riskguard.product.product.domain.Product;
+import com.cts.riskguard.product.product.domain.ProductType;
 import com.cts.riskguard.product.product.repo.ProductRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,19 @@ public class ProductService {
 	public Product getProductById(Long id) {
 		return productRepository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found"));
+	}
+
+	@Transactional(readOnly = true)
+	public List<Product> searchProducts(ProductType productType, CoverageLevel coverageLevel) {
+		if (productType != null && coverageLevel != null) {
+			return productRepository.findByProductTypeAndCoverageLevel(productType, coverageLevel);
+		} else if (productType != null) {
+			return productRepository.findByProductType(productType);
+		} else if (coverageLevel != null) {
+			return productRepository.findByCoverageLevel(coverageLevel);
+		} else {
+			return productRepository.findAll();
+		}
 	}
 
 	public Product createProduct(ProductDTO dto) {

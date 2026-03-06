@@ -1,17 +1,18 @@
 package com.cts.riskguard.riskengine.service;
 
+import com.cts.riskguard.riskengine.client.UnderwriterServiceClient;
 import com.cts.riskguard.riskengine.dto.request.CreateRiskAssessmentRequest;
 import com.cts.riskguard.riskengine.dto.request.UpdateRiskAssessmentRequest;
 import com.cts.riskguard.riskengine.dto.response.RiskAssessmentResponse;
 import com.cts.riskguard.riskengine.entity.RiskAssessment;
 import com.cts.riskguard.riskengine.entity.RiskRule;
 import com.cts.riskguard.riskengine.repository.RiskAssessmentRepository;
-import com.cts.riskguard.riskengine.repository.RiskRuleRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.time.Period;
@@ -20,16 +21,17 @@ import java.util.stream.Collectors;
 
 @Service
 @Transactional
+@Slf4j
 public class RiskAssessmentService {
 
     @Autowired
     private RiskAssessmentRepository riskAssessmentRepository;
 
     @Autowired
-    private RiskRuleRepository riskRuleRepository;
+    private ObjectMapper objectMapper;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private UnderwriterServiceClient underwriterServiceClient;
 
     /**
      * Create new risk assessment
@@ -66,12 +68,45 @@ public class RiskAssessmentService {
         // Build riskComponents as JSON string
         String riskComponentsJson = convertToJson(calculationResult.getRiskComponents());
 
-        // Build coverageLimits from matched rule
+        // Build coverageLimits from matched rule - DYNAMIC based on rule
         Map<String, Object> coverageLimits = new HashMap<>();
-        coverageLimits.put("coverage", "STANDARD");
-        coverageLimits.put("premiumFactor", 0.8);
+        String decision = matchedRule.getDecision() != null ? matchedRule.getDecision() : "REVIEW_REQUIRED";
+        coverageLimits.put("coverage", decision.equals("DECLINED") ? "NONE" :
+                                       decision.equals("REVIEW_REQUIRED") ? "LIMITED" : "STANDARD");
 
-        // Create entity
+        // Parse premium factor from rule
+        double premiumFactor = 1.0;
+        if (matchedRule.getPremium() != null) {
+            try {
+                String premiumStr = matchedRule.getPremium();
+                if (premiumStr.contains("%")) {
+                    premiumFactor = 1 + (Double.parseDouble(premiumStr.replaceAll("[^\\d.-]", "")) / 100);
+                } else {
+                    premiumFactor = Double.parseDouble(premiumStr.replaceAll("[^\\d.-]", ""));
+                    if (premiumFactor == 0) premiumFactor = 1.0;
+                }
+            } catch (Exception e) {
+                premiumFactor = 1.0;
+            }
+        }
+        coverageLimits.put("premiumFactor", premiumFactor);
+
+        // Build reason from matched rule - DYNAMIC
+        String reason = matchedRule.getLabel() != null ? matchedRule.getLabel() :
+                        "Risk assessment completed with " + decision + " decision.";
+
+        // Build rules applied list - DYNAMIC
+        List<String> rulesApplied = new ArrayList<>();
+        rulesApplied.add(matchedRule.getLabel() != null ? matchedRule.getLabel() : decision);
+
+        // Build exclusions based on risk score
+        List<String> exclusions = new ArrayList<>();
+        if (calculationResult.getRiskScore() > 70) {
+            exclusions.add("Pre-existing conditions (waiting period applies)");
+            exclusions.add("High-risk activities");
+        }
+
+        // Create entity with DYNAMIC values from matched rule
         RiskAssessment assessment = RiskAssessment.builder()
             .applicationId(request.getApplicationId())
             .customerId(request.getCustomerId())
@@ -80,10 +115,10 @@ public class RiskAssessmentService {
             .assessmentType(assessmentType)
             .riskComponents(riskComponentsJson)
             .coverageLimits(convertToJson(coverageLimits))
-            .result(matchedRule.getDecision())
-            .reason("Low risk profile. Approved with standard coverage.")
-            .rulesApplied(convertToJson(new ArrayList<>(Arrays.asList("LOW_RISK"))))
-            .exclusions(convertToJson(new ArrayList<>()))
+            .result(decision)
+            .reason(reason)
+            .rulesApplied(convertToJson(rulesApplied))
+            .exclusions(convertToJson(exclusions))
             .assessedBy("AUTOMATED_SYSTEM")
             .status("COMPLETED")
             .build();
@@ -513,20 +548,66 @@ public class RiskAssessmentService {
         }
     }
 
+    /**
+     * Find applicable rule based on risk score and assessment type.
+     * SINGLE SOURCE OF TRUTH: Fetches rules ONLY from Underwriter Service (underwriter_rules table).
+     * No fallback - underwriter_rules is the only source.
+     */
     private RiskRule findApplicableRule(Integer riskScore, String assessmentType) {
         String type = (assessmentType != null) ? assessmentType.toLowerCase() : "general";
-        RiskRule rule = riskRuleRepository.findByProductTypeAndScoreMinLessThanEqualAndScoreMaxGreaterThanEqual(
-            type, riskScore, riskScore
-        );
 
-        if (rule != null) {
-            return rule;
+        // Fetch rules from Underwriter Service (SINGLE SOURCE OF TRUTH)
+        try {
+            List<Map<String, Object>> underwriterRules = underwriterServiceClient.getAllRules();
+            if (underwriterRules != null && !underwriterRules.isEmpty()) {
+                // Find matching rule from underwriter_rules
+                for (Map<String, Object> ruleMap : underwriterRules) {
+                    String productType = (String) ruleMap.get("productType");
+                    if (productType != null && productType.equalsIgnoreCase(type)) {
+                        Integer scoreMin = parseInteger(ruleMap.get("scoreMin"));
+                        Integer scoreMax = parseInteger(ruleMap.get("scoreMax"));
+
+                        if (scoreMin != null && scoreMax != null &&
+                            riskScore >= scoreMin && riskScore <= scoreMax) {
+                            // Convert to RiskRule object
+                            return RiskRule.builder()
+                                .id(parseLong(ruleMap.get("id")))
+                                .productType(productType)
+                                .label((String) ruleMap.get("label"))
+                                .scoreMin(scoreMin)
+                                .scoreMax(scoreMax)
+                                .decision((String) ruleMap.get("decision"))
+                                .premium((String) ruleMap.get("premium"))
+                                .ageLimit(parseInteger(ruleMap.get("ageLimit")))
+                                .maxRiskScore(parseInteger(ruleMap.get("maxRiskScore")))
+                                .autoApproveThreshold(parseInteger(ruleMap.get("autoApproveThreshold")))
+                                .build();
+                        }
+                    }
+                }
+                log.info("No matching rule found in underwriter_rules for type: {} and score: {}", type, riskScore);
+            }
+        } catch (Exception e) {
+            log.error("Failed to fetch rules from Underwriter Service: {}", e.getMessage());
         }
 
+        // Default rule if no matching rule found
         return RiskRule.builder()
-            .decision("APPROVED")
+            .decision("REVIEW_REQUIRED")
+            .label("No matching rule - Manual review required")
             .premium("1.0")
             .build();
+    }
+
+    private Long parseLong(Object value) {
+        if (value == null) return null;
+        if (value instanceof Long) return (Long) value;
+        if (value instanceof Number) return ((Number) value).longValue();
+        try {
+            return Long.parseLong(value.toString());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     // ============== RETRIEVE METHODS ==============

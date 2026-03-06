@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /**
  * Entity representing underwriter-specific preferences and settings.
- * Matches frontend db.json structure exactly.
+ * Controls how risk assessment is displayed and how cases are assigned.
  */
 @Entity
 @Table(name = "underwriter_preferences")
@@ -24,12 +24,24 @@ public class UnderwriterPreference {
     @Column(nullable = false, unique = true)
     private Long underwriterId;
 
-    @Column(nullable = false)
-    private Boolean emailNotifications = true;
+    // Auto-approve threshold - applications with risk score <= this are eligible for auto-approval
+    @Column
+    private Integer autoApproveThreshold = 30;
 
-    @Column(nullable = false)
-    private Boolean dailyReportEmail = false;
+    // Risk Assessment Level: basic, standard, comprehensive, expert
+    // Controls how detailed the risk analysis is displayed
+    @Column
+    private String riskAssessmentLevel = "comprehensive";
 
+    // Decision Template: standard, detailed, brief, custom
+    // Controls the format of decision messages
+    @Column
+    private String decisionTemplates = "standard";
+
+    // Case Assignment Method: round-robin, skill-based, workload-balanced
+    // Controls how applications are assigned to underwriters
+    @Column
+    private String caseAssignmentMethod = "round-robin";
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -41,11 +53,17 @@ public class UnderwriterPreference {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
-        if (emailNotifications == null) {
-            emailNotifications = true;
+        if (autoApproveThreshold == null) {
+            autoApproveThreshold = 30;
         }
-        if (dailyReportEmail == null) {
-            dailyReportEmail = false;
+        if (riskAssessmentLevel == null) {
+            riskAssessmentLevel = "comprehensive";
+        }
+        if (decisionTemplates == null) {
+            decisionTemplates = "standard";
+        }
+        if (caseAssignmentMethod == null) {
+            caseAssignmentMethod = "round-robin";
         }
     }
 

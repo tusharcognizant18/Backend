@@ -32,15 +32,7 @@ public class UnderwriterService {
     @Autowired
     private UnderwriterRepository underwriterRepository;
 
-    // ============== Decision Management ==============
 
-    /**
-     * Save a new underwriting decision.
-     *
-     * @param underwriterId the underwriter ID
-     * @param request the decision request
-     * @return the saved decision response
-     */
     public DecisionResponse saveDecision(Long underwriterId, DecisionRequest request) {
         log.info("Saving decision for underwriter: {}, application: {}", underwriterId, request.getApplicationId());
 
@@ -131,8 +123,10 @@ public class UnderwriterService {
                     log.info("Creating default preferences for underwriter: {}", underwriterId);
                     UnderwriterPreference newPref = new UnderwriterPreference();
                     newPref.setUnderwriterId(underwriterId);
-                    newPref.setEmailNotifications(true);
-                    newPref.setDailyReportEmail(false);
+                    newPref.setAutoApproveThreshold(30);
+                    newPref.setRiskAssessmentLevel("comprehensive");
+                    newPref.setDecisionTemplates("standard");
+                    newPref.setCaseAssignmentMethod("round-robin");
                     return underwriterPreferenceRepository.save(newPref);
                 });
         return mapToPreferenceResponse(preference);
@@ -152,14 +146,26 @@ public class UnderwriterService {
                 .orElseGet(() -> {
                     UnderwriterPreference newPref = new UnderwriterPreference();
                     newPref.setUnderwriterId(underwriterId);
+                    // Set default values for new preference
+                    newPref.setAutoApproveThreshold(30);
+                    newPref.setRiskAssessmentLevel("comprehensive");
+                    newPref.setDecisionTemplates("standard");
+                    newPref.setCaseAssignmentMethod("round-robin");
                     return newPref;
                 });
 
-        if (request.getEmailNotifications() != null) {
-            preference.setEmailNotifications(request.getEmailNotifications());
+        // Update only if provided in request
+        if (request.getAutoApproveThreshold() != null) {
+            preference.setAutoApproveThreshold(request.getAutoApproveThreshold());
         }
-        if (request.getDailyReportEmail() != null) {
-            preference.setDailyReportEmail(request.getDailyReportEmail());
+        if (request.getRiskAssessmentLevel() != null) {
+            preference.setRiskAssessmentLevel(request.getRiskAssessmentLevel());
+        }
+        if (request.getDecisionTemplates() != null) {
+            preference.setDecisionTemplates(request.getDecisionTemplates());
+        }
+        if (request.getCaseAssignmentMethod() != null) {
+            preference.setCaseAssignmentMethod(request.getCaseAssignmentMethod());
         }
 
         UnderwriterPreference saved = underwriterPreferenceRepository.save(preference);
@@ -181,7 +187,6 @@ public class UnderwriterService {
 
     /**
      * Get all rules for an underwriter.
-     *
      * @param underwriterId the underwriter ID
      * @return list of rules
      */
@@ -194,7 +199,6 @@ public class UnderwriterService {
 
     /**
      * Get a specific rule by ID.
-     *
      * @param ruleId the rule ID
      * @return the rule response
      */
@@ -207,7 +211,6 @@ public class UnderwriterService {
 
     /**
      * Update a rule (ONLY UPDATE, NO CREATE/DELETE).
-     *
      * @param ruleId the rule ID
      * @param request the rule request
      * @return the updated rule response
@@ -241,7 +244,6 @@ public class UnderwriterService {
 
     /**
      * Get rules by product type for an underwriter.
-     *
      * @param underwriterId the underwriter ID
      * @param productType the product type
      * @return list of rules matching the product type
@@ -371,12 +373,14 @@ public class UnderwriterService {
     }
 
     private PreferenceResponse mapToPreferenceResponse(UnderwriterPreference preference) {
-        return new PreferenceResponse(
-                preference.getId(),
-                preference.getUnderwriterId(),
-                preference.getEmailNotifications(),
-                preference.getDailyReportEmail()
-        );
+        return PreferenceResponse.builder()
+                .id(preference.getId())
+                .underwriterId(preference.getUnderwriterId())
+                .autoApproveThreshold(preference.getAutoApproveThreshold())
+                .riskAssessmentLevel(preference.getRiskAssessmentLevel())
+                .decisionTemplates(preference.getDecisionTemplates())
+                .caseAssignmentMethod(preference.getCaseAssignmentMethod())
+                .build();
     }
 
     private RuleResponse mapToRuleResponse(UnderwriterRule rule) {

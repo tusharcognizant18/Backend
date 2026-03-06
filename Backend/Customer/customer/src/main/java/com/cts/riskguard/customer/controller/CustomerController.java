@@ -40,12 +40,12 @@ public class CustomerController {
 	}
 
 	/**
-	 * Get merged profile: Auth data (name, email) + Customer data (phone, dob, address).
+	 * Get merged profile: Auth data (name, email) + Customer data (phone, dob, occupation).
 	 * This is the main endpoint the frontend uses for the customer profile page.
 	 */
 	@GetMapping("/profile/{id}")
 	public ResponseEntity<Map<String, Object>> getProfile(@PathVariable Long id) {
-		// Get customer-specific data (phone, dob, address)
+		// Get customer-specific data (phone, dob, occupation)
 		CustomerResponse customer;
 		try {
 			customer = customerService.getCustomerById(id);
@@ -74,10 +74,7 @@ public class CustomerController {
 		if (customer != null) {
 			profile.put("phone", customer.getPhone());
 			profile.put("dob", customer.getDob());
-			profile.put("address", customer.getAddress());
-			profile.put("city", customer.getCity());
-			profile.put("state", customer.getState());
-			profile.put("zipCode", customer.getZipCode());
+			profile.put("occupation", customer.getOccupation());
 			profile.put("createdAt", customer.getCreatedAt());
 		}
 

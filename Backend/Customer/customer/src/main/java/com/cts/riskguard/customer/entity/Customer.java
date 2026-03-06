@@ -31,13 +31,7 @@ public class Customer {
 
 	private LocalDate dob;
 
-	private String address;
-
-	private String city;
-
-	private String state;
-
-	private String zipCode;
+	private String occupation;
 
 	@Column(updatable = false)
 	private LocalDateTime createdAt;

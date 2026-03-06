@@ -1,7 +1,6 @@
 package com.cts.riskguard.riskengine.controller;
 
 import com.cts.riskguard.riskengine.dto.request.RiskEvaluationRequest;
-import com.cts.riskguard.riskengine.dto.request.UpdateRiskRuleRequest;
 import com.cts.riskguard.riskengine.dto.response.RiskDecisionResponse;
 import com.cts.riskguard.riskengine.dto.response.RiskRuleResponse;
 import com.cts.riskguard.riskengine.service.RiskRuleService;
@@ -11,6 +10,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Risk Rule Controller - READ ONLY
+ * Rules are managed via Underwriter Service (/api/underwriter-rules)
+ * This controller only provides read access to rules from the single source of truth.
+ */
 @RestController
 @RequestMapping("/api/risk/rules")
 public class RiskRuleController {
@@ -33,12 +37,6 @@ public class RiskRuleController {
         return ResponseEntity.ok(riskRuleService.getRulesByProductType(productType));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<RiskRuleResponse> updateRule(
-            @PathVariable Long id,
-            @RequestBody UpdateRiskRuleRequest request) {
-        return ResponseEntity.ok(riskRuleService.updateRule(id, request));
-    }
 
     @PostMapping("/evaluate")
     public ResponseEntity<RiskDecisionResponse> evaluateRisk(@RequestBody RiskEvaluationRequest request) {

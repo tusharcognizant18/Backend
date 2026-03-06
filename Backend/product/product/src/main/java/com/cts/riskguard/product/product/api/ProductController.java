@@ -11,10 +11,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.cts.riskguard.product.product.domain.CoverageLevel;
 import com.cts.riskguard.product.product.domain.Product;
+import com.cts.riskguard.product.product.domain.ProductType;
 import com.cts.riskguard.product.product.service.ProductService;
 
 import jakarta.validation.Valid;
@@ -36,6 +39,17 @@ public class ProductController {
 	@GetMapping("/{id}")
 	public Product getById(@PathVariable Long id) {
 		return productService.getProductById(id);
+	}
+
+	/**
+	 * Search products by type and/or coverage level.
+	 * Example: /api/products/search?productType=HEALTH&coverageLevel=BASIC
+	 */
+	@GetMapping("/search")
+	public List<Product> search(
+			@RequestParam(required = false) ProductType productType,
+			@RequestParam(required = false) CoverageLevel coverageLevel) {
+		return productService.searchProducts(productType, coverageLevel);
 	}
 
 	@PostMapping

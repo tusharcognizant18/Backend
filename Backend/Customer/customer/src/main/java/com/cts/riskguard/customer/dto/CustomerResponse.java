@@ -12,9 +12,6 @@ public class CustomerResponse {
 	Long id;
 	String phone;
 	LocalDate dob;
-	String address;
-	String city;
-	String state;
-	String zipCode;
+	String occupation;
 	LocalDateTime createdAt;
 }

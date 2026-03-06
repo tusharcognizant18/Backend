@@ -11,8 +11,5 @@ public class CustomerDTO {
 
 	private String phone;
 	private LocalDate dob;
-	private String address;
-	private String city;
-	private String state;
-	private String zipCode;
+	private String occupation;
 }

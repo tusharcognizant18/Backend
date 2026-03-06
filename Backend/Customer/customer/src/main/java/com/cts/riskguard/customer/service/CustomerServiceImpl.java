@@ -35,10 +35,7 @@ public class CustomerServiceImpl implements CustomerService {
 							.id(dto.getId())      // Auth user's ID — NOT auto-generated
 							.phone(dto.getPhone())
 							.dob(dto.getDob())
-							.address(dto.getAddress())
-							.city(dto.getCity())
-							.state(dto.getState())
-							.zipCode(dto.getZipCode())
+							.occupation(dto.getOccupation())
 							.build();
 
 					Customer saved = customerRepository.save(customer);
@@ -60,20 +57,8 @@ public class CustomerServiceImpl implements CustomerService {
 			customer.setDob(dto.getDob());
 		}
 
-		if (dto.getAddress() != null) {
-			customer.setAddress(dto.getAddress());
-		}
-
-		if (dto.getCity() != null) {
-			customer.setCity(dto.getCity());
-		}
-
-		if (dto.getState() != null) {
-			customer.setState(dto.getState());
-		}
-
-		if (dto.getZipCode() != null) {
-			customer.setZipCode(dto.getZipCode());
+		if (dto.getOccupation() != null) {
+			customer.setOccupation(dto.getOccupation());
 		}
 
 		Customer saved = customerRepository.saveAndFlush(customer);
@@ -101,10 +86,7 @@ public class CustomerServiceImpl implements CustomerService {
 				.id(c.getId())
 				.phone(c.getPhone())
 				.dob(c.getDob())
-				.address(c.getAddress())
-				.city(c.getCity())
-				.state(c.getState())
-				.zipCode(c.getZipCode())
+				.occupation(c.getOccupation())
 				.createdAt(c.getCreatedAt())
 				.build();
 	}

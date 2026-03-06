@@ -18,24 +18,23 @@ import lombok.NoArgsConstructor;
 @Builder
 public class ProductDTO {
 
-	@NotBlank
-	private String name;
+    @NotBlank
+    private String name;
 
-	@Size(max = 1000)
-	private String description;
+    @Size(max = 1000)
+    private String description;
 
-	@NotNull
-	@JsonProperty("type")
-	private ProductType productType;
+    @NotNull
+    @JsonProperty("productType")
+    private ProductType productType;
 
-	@NotNull
-	@JsonProperty("coverage")
-	private CoverageLevel coverageLevel;
+    @NotNull
+    @JsonProperty("coverageLevel")
+    private CoverageLevel coverageLevel;
 
-	@NotNull
-	private Double basePrice;
+    @NotNull
+    private Double basePrice;
 
-	private Double minCoverage;
-	private Double maxCoverage;
+    private Double minCoverage;
+    private Double maxCoverage;
 }
-

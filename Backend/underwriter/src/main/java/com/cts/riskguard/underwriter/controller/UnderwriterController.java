@@ -77,7 +77,7 @@ public class UnderwriterController {
         return ResponseEntity.ok(response);
     }
 
-    // ============== Preferences Endpoints ==============
+
 
     /**
      * GET /api/underwriter-preferences - Get all preferences (admin view).
@@ -134,7 +134,7 @@ public class UnderwriterController {
         return ResponseEntity.ok(response);
     }
 
-    // ============== Rules Endpoints ==============
+
 
     /**
      * GET /api/underwriter-rules - Get all decision rules.
@@ -173,7 +173,6 @@ public class UnderwriterController {
         return ResponseEntity.ok(response);
     }
 
-    // ============== Application Review Endpoints ==============
 
     /**
      * GET /api/underwriter/applications - List applications to review.
@@ -252,7 +251,7 @@ public class UnderwriterController {
         return ResponseEntity.ok(response);
     }
 
-    // ============== Decision Endpoints (Legacy) ==============
+
 
     /**
      * GET /api/underwriter/decisions - Get all decisions.
@@ -302,7 +301,7 @@ public class UnderwriterController {
         return ResponseEntity.ok(response);
     }
 
-    // ============== Exception Handlers ==============
+
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException e) {
